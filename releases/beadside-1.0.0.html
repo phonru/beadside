@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-9oXsJw3rm1/svvOZIUetUvBYgMY5FRrtunP2CvnFVSc=' 'sha256-3QFXRJhQZgUQ54UEoJ7i6qmzIpbZjhVq0ttiutByM8Y=' 'sha256-/yZqIX11K+ScWijRXxYhsfDNlHS40iwFYr621fOW9pg=' 'sha256-FcYKF6FayJif7VKVNEKA3XdwCSZoEv+mb5PnVrO1Tyk=' 'sha256-vJvNwVQ8ynuj0KEl9lERW4ndot4PIBlf1ISBhzdQ3Lo=' 'sha256-uimaeaL/d7YLV/te3DdhAEAKRuRNBILBUZlYuCtfW5Y=' 'sha256-O6Du4bc+3f+SImrrz7xHDhBsi5MVV2mp37Ii9b8aSSA='; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>翻豆 · 拼豆图纸和跟拼进度</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#17364c;--muted:#556876;--line:#c4d1d3;--paper:#fffefa;--teal:#09675f;--orange:#b84220}
+body{margin:0;color:var(--navy);background:#f5f2e9;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+h1,h2,p{margin:0}
+h1{font-size:29px;letter-spacing:.04em}
+h2{font-size:20px}
+h1,h2,p,span,b,strong,button{overflow-wrap:anywhere}
+input,textarea,button,select{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;min-width:0;padding:8px 12px}
+button,select{cursor:pointer}
+button{font-size:14px;font-weight:560;line-height:1.45}
+button:hover{background:#eaf3f2;border-color:#81adab}
+button:disabled{opacity:.44;cursor:default}
+button[aria-pressed=true]{color:#08554f;background:#d6f1ea;border-color:#6db4ad}
+button.primary{color:white;background:var(--teal);border-color:var(--teal)}
+button.primary:hover{background:#0e534e}
+button.link{color:#1c5b6b;background:none;border:none;padding:5px;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+button.link:hover{background:#e9eeeb}
+:focus-visible{outline:3px solid #2478c7;outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row>*{min-width:0}
+.split{justify-content:space-between}
+.compact{gap:5px}
+.right{justify-content:flex-end}
+.wrap{width:min(95%,1450px);margin-inline:auto}
+small,.note,#summary,#coords,footer{font-size:13px;color:var(--muted)}
+header{background:var(--navy);color:#fff;padding:13px 0}
+.brand b{font-size:26px;font-weight:800;letter-spacing:.13em}
+.brand span{font-size:14px;color:#bdd8df;border-left:1px solid #7d989e;padding-left:13px}
+nav button{color:white;background:transparent;border-color:#627d8e}
+nav button:hover{background:#2e5269}
+#export{background:#ffd37f;color:#243749;border-color:#ffd37f;font-weight:700}
+#export:hover{background:#ffc14b}
+.intro{padding:20px 0 16px}
+.tag{background:#f9e1c3;color:#853614;border-radius:6px;font-size:13px;padding:2px 9px}
+.meter{width:min(100%,324px);font-size:14px}
+progress{display:block;appearance:none;width:100%;height:10px;border:none;border-radius:6px;overflow:hidden;background:#dae3e0;margin-top:8px;accent-color:var(--teal)}
+progress::-webkit-progress-bar{background:#d8e1df}
+progress::-webkit-progress-value{background:#0b796e}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,370px);gap:16px;align-items:start}
+.panel,dialog{background:var(--paper);border:1px solid #d4ddd9;border-radius:17px;padding:18px;min-width:0;box-shadow:0 3px 10px #473d2e05}
+.switch{border-radius:10px;background:#e7eceb;padding:4px;gap:2px}
+.switch button{padding:7px 17px;border:none;background:transparent}
+.switch button[aria-pressed=true]{background:var(--navy);color:white;box-shadow:0 1px 3px #0002}
+#mirror[aria-pressed=true],#quick[aria-pressed=true]{background:var(--orange);color:#fff;border-color:var(--orange)}
+.settings{margin:13px 0;font-size:13px}
+.settings button,.settings select{padding:6px 11px;font-size:13px}
+.settings select{max-width:213px}
+#size{width:45px;text-align:center;padding:5px 4px}
+#pending{margin-bottom:10px;color:#943714;font-size:14px}
+#density{margin-bottom:8px}
+#plus,#minus{font-size:19px;line-height:1.1;padding:5px 12px}
+#frame{background:#eff1ec;border:1px solid #d2deda;border-radius:9px;max-height:58vh;min-height:112px;overflow:auto;overscroll-behavior:contain;position:relative}
+#stage{position:relative;margin-inline:auto}
+canvas{display:block;position:sticky;top:0;left:0;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom}
+canvas:focus-visible{outline-offset:-3px}
+.orientation{padding:9px 0 14px;font-size:13px;color:var(--teal)}
+.orientation.reverse{color:var(--orange)}
+#current{padding:11px 15px;background:#e7f0ef;border-radius:9px}
+#current div{flex:1}
+#current b{font-size:16px}
+#swatch,.chip{display:block;border:1px solid #2338464d;width:35px;height:35px;flex-shrink:0;border-radius:50%;box-shadow:inset 1px 2px 1px #ffffff7f,inset -1px -2px 1px #00000017}
+#swatch.empty{background:radial-gradient(#7d959c 2px,#e8ece7 3px);box-shadow:none}
+.controls{margin:13px 0 9px;gap:7px}
+.controls .compact{margin-left:auto}
+#scope{margin:4px 0 12px}
+#all{width:100%;padding:10px 12px}
+#allCount{font-size:13px}
+#palette{display:grid;gap:7px;margin:9px -5px 10px;padding:3px 5px;max-height:clamp(320px,57vh,690px);overflow:auto;scrollbar-width:thin}
+.color{display:grid;grid-template-columns:auto 1fr auto;gap:11px;width:100%;align-items:center;text-align:left;padding:9px 12px;background:white;border-color:#d9e0dd;font-size:14px}
+.color .chip{width:32px;height:32px}
+.color b{display:block;overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:16px;line-height:1.25}
+.color small{display:block;font:12px/1.5 Consolas,monospace}
+.color .number{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.color progress{height:5px;width:78px;margin:6px 0 0 auto}
+.color[aria-pressed=true]{box-shadow:inset 3px 0 var(--teal)}
+#choice{border-top:1px solid #d3dfdd;padding-top:14px;margin-top:12px}
+#choice .row{margin-bottom:8px}
+#hide{font-size:13px}
+.feedback{background:#e7efea;padding:10px 14px;border-radius:10px;margin-top:14px;color:#225855;font-size:14px}
+.feedback.error{color:#9b3418;background:#ffe7d4}
+#dirty,#problem,.warning{color:#963815}
+footer{padding:13px 0 24px}
+dialog{width:min(94%,610px);max-height:90dvh;overflow:auto;padding:22px;color:var(--navy)}
+dialog::backdrop{background:#142b42a6}
+#body{margin:15px 0}
+#body>*+*{margin-top:12px}
+#body textarea{display:block;width:100%;white-space:pre;font:14px/1.6 Consolas,monospace;resize:vertical;margin-top:7px;height:190px}
+#body label{display:block}
+#problem{margin-bottom:10px}
+#body img{display:block;max-width:100%;background:#edf0ea}
+#body details{background:#fff;border:1px solid #d4dede;border-radius:8px;padding:8px}
+#body summary{cursor:pointer}
+#body pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:990px){
+  .workspace{grid-template-columns:minmax(0,1fr) 278px;gap:10px}
+  .panel{padding:13px}
+  .controls .compact{margin-left:0}
+  .switch button,.bar button{padding:7px 11px}
+  .color{gap:7px}
+  .color progress{width:60px}
+}
+@media(max-width:830px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .intro{padding:13px 0}
+  .meter{width:min(100%,250px)}
+  .wrap{width:94%}
+  .panel{border-radius:12px}
+  #palette{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));max-height:340px}
+  .feedback{font-size:13px}
+  .row{gap:7px}
+  .compact,.switch{gap:4px}
+  .settings button,.settings select{font-size:13px;padding:6px 9px}
+  #frame{max-height:52vh}
+  nav button,.bar button,.controls button{padding:8px 10px;font-size:13px}
+  .orientation{padding:8px 0;font-size:12px}
+  #current{padding:9px}
+  h1{font-size:24px}
+  h2{font-size:18px}
+  #size{font-size:16px}
+}
+@media(max-width:545px){
+  nav{width:100%;display:grid!important;grid-template-columns:repeat(2,1fr)}
+  .meter{width:100%}
+  .meter progress{margin-top:5px;height:7px}
+  .panel{padding:10px}
+  .switch{width:100%;flex-wrap:nowrap}
+  .switch button{flex:1;padding:7px 5px}
+  .bar>.compact{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings{margin:9px 0}
+  .settings select{flex:1;max-width:100%}
+  .settings>.compact{width:100%}
+  #jump{margin-left:auto}
+  #current b{font-size:15px}
+  #coords{font-size:12px}
+  #swatch{width:28px;height:28px}
+  .controls button{padding:8px}
+  .controls{margin-top:9px;gap:6px}
+  .controls>.compact{margin-left:auto}
+  #palette{grid-template-columns:minmax(0,1fr)}
+  dialog{padding:15px}
+}
+
+</style>
+
+
+
+
+
+
+
+</head>
+<body>
+<header>
+  <div class="wrap row split">
+    <div class="brand row">
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true" fill="none" stroke-width="6">
+        <circle cx="12" cy="12" r="7" stroke="#78d8ce"/><circle cx="32" cy="12" r="7" stroke="#ff855d"/>
+        <circle cx="12" cy="32" r="7" stroke="#ffe4b0"/><circle cx="32" cy="32" r="7" stroke="#ffc34e"/>
+      </svg>
+      <b>翻豆</b><span>拼豆工作台</span>
+    </div>
+    <nav aria-label="管理图纸" class="row">
+      <button id="import">导入格表</button>
+      <button id="open">打开工程</button>
+      <button id="save">保存进度</button>
+      <button id="export">下载正反图 ↓</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro row split">
+    <div>
+      <div class="row"><h1 id="title">灯塔港</h1><span class="tag" id="sample">原创示例</span></div>
+      <p id="summary"></p>
+    </div>
+    <div class="meter">
+      <div class="row split"><span>整图完成</span><strong id="total"></strong></div>
+      <progress id="overall" max="1" value="0" aria-label="整图进度"></progress>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="panel left">
+      <div class="row split bar">
+        <div class="switch row" aria-label="施工方向">
+          <button id="front" aria-pressed="true">正向</button>
+          <button id="mirror" aria-pressed="false">⇆ 左右镜像</button>
+        </div>
+        <div class="row compact">
+          <button id="codes" aria-pressed="false">格内编号</button>
+          <button id="quick" aria-pressed="false">点格标记</button>
+        </div>
+      </div>
+      <div class="row split settings">
+        <div class="row compact">
+          <label>板宽 <input id="size" inputmode="numeric" value="29" aria-label="底板边长"></label>
+          <button id="resize">应用</button>
+          <select id="board" aria-label="选择范围"></select>
+        </div>
+        <div class="row compact">
+          <button id="minus" aria-label="缩小">−</button>
+          <button id="fit">适应</button>
+          <button id="plus" aria-label="放大">＋</button>
+          <button id="jump">看当前格</button>
+        </div>
+      </div>
+      <p id="pending" role="status" hidden></p>
+      <div id="frame">
+        <div id="stage">
+          <canvas id="canvas" tabindex="0" role="application" aria-label="拼豆工作图" aria-describedby="keys cursor">用方向键移动，空格标记放豆进度。</canvas>
+        </div>
+      </div>
+      <div class="row split orientation">
+        <span id="orientation"></span><small>橙线分板 · 灰点为空</small>
+      </div>
+      <p id="density" class="note" hidden>缩略概览无法辨清所有空位和进度，点「看当前格」放大后核对。</p>
+      <div id="current" class="row">
+        <span id="swatch" aria-hidden="true"></span>
+        <div aria-live="polite" aria-atomic="true"><b id="cursor"></b><p id="coords"></p></div>
+      </div>
+      <div class="row controls">
+        <button id="mark" class="primary">放好这颗</button>
+        <button id="next">下一颗 →</button>
+        <button id="rowDone">完成本行</button>
+        <div class="row compact"><button id="undo">↶ 撤回</button><button id="redo">↷ 重做</button></div>
+      </div>
+      <p id="keys" class="note">点图查看，方向键移动，空格标记当前格，N 跳到下一颗。打开「点格标记」后，点击会直接改变进度。</p>
+    </section>
+    <aside class="panel">
+      <div class="row split">
+        <h2>按色跟拼</h2>
+        <button id="labels" class="link">设置色号</button>
+      </div>
+      <div id="scope" class="note"></div>
+      <button id="all" class="row split" aria-pressed="true"><b>全部颜色</b><span id="allCount"></span></button>
+      <div id="palette" aria-label="本图色表"></div>
+      <p class="note" id="symbolHelp">带 · 的编号只在本图使用。选择颜色后只标该色，其余位置保留轮廓。</p>
+      <div id="choice" hidden>
+        <div class="row split"><strong id="activeColor"></strong><button id="hide">隐藏格内编号</button></div>
+        <p class="note">仅隐藏该色格内的文字，导出图例与用量保留。</p>
+      </div>
+    </aside>
+  </div>
+  <div class="feedback row split">
+    <span id="notice" role="status">示例已就绪。试试左右镜像，底板会按整个图案重新分块。</span>
+    <span class="row"><b id="dirty"></b><button id="ack" class="link" hidden>已确认工程落盘</button></span>
+  </div>
+  <footer class="row split">
+    <span>本机离线处理，关闭前请保存工程 JSON。</span>
+    <div class="row compact"><button id="help" class="link">使用说明</button><button id="reset" class="link">重开示例</button></div>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="row split"><h2 id="modalTitle"></h2><button id="cancel">取消</button></div>
+  <div id="body"></div>
+  <p id="problem" role="alert"></p>
+  <div class="row right"><button id="confirm" class="primary"></button></div>
+</dialog>
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+<input type="file" id="project" accept=".json,application/json" hidden>
+<noscript>此离线工具需要浏览器启用 JavaScript。</noscript>
+<script>
+(function(root){
+  'use strict';
+  const LIMIT={side:120,colors:96,bytes:512*1024,project:1024*1024};
+  function check(ok,why){if(!ok)throw Error(why);}
+  function exact(v,keys){
+    return v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+  }
+  const integer=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+  function rgb(v,where){
+    check(typeof v==='string'&&/^#[a-fA-F0-9]{6}$/.test(v),where+' 需要 #RRGGBB 颜色值');
+    return v.toUpperCase();
+  }
+  function code(value,where='色号'){
+    check(typeof value==='string'&&/^[0-9A-Za-z][0-9A-Za-z._-]{0,7}$/.test(value),
+      where+'需为 1–8 个英文字母、数字、点、横线或下划线，首位为字母或数字');
+    return value;
+  }
+  function text(value){
+    check(typeof value==='string'&&value.length<=48&&value.trim()===value&&
+      !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(value),'色板名称无效或超过 48 个字符单位');
+    return value;
+  }
+  function lines(source,maxRows=320){
+    check(typeof source==='string'&&source.length<=LIMIT.bytes,'格表过大');
+    check(new TextEncoder().encode(source).length<=LIMIT.bytes,'格表超过 512 KiB');
+    const part=source.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+    if(part.at(-1)==='')part.pop();
+    check(part.length,'没有内容，请选择逐格 CSV');
+    check(part.length<=maxRows,'物理行超过 '+maxRows+' 行');
+    return part.map((line,i)=>{
+      check(line.length<=4096,'第 '+(i+1)+' 行过长');
+      if(!line)return [];
+      const row=[];
+      let p=0;
+      while(true){
+        check(row.length<LIMIT.side,'第 '+(i+1)+' 行超过 '+LIMIT.side+' 列');
+        let value='';
+        if(line[p]==='"'){
+          p++;let closed=false;
+          while(p<line.length){
+            if(line[p]!=='"'){value+=line[p++];continue;}
+            p++;
+            if(line[p]!=='"'){closed=true;break;}
+            value+='"';p++;
+          }
+          check(closed&&(p===line.length||line[p]===','),'第 '+(i+1)+' 行双引号不完整，不支持跨行字段');
+        }else{
+          const comma=line.indexOf(',',p),end=comma<0?line.length:comma;
+          value=line.slice(p,end);p=end;
+          check(!value.includes('"'),'第 '+(i+1)+' 行字段中有多余引号');
+        }
+        row.push(value);
+        if(p===line.length)break;
+        p++;
+      }
+      return row;
+    });
+  }
+  function positive(s,where){
+    check(typeof s==='string'&&/^[1-9][0-9]{0,4}$/.test(s)&&+s<=LIMIT.side**2,where+'需为正整数');
+    return +s;
+  }
+  function mapRows(rows,start,listed){
+    const height=rows.length,width=rows[0]?.length;
+    check(integer(width,1,LIMIT.side)&&integer(height,1,LIMIT.side),'图纸宽高各为 1–'+LIMIT.side+' 格，不可含空行');
+    const cells=[];
+    for(const [y,row] of rows.entries()){
+      const rowName='第 '+(y+start+1)+' 行';
+      check(row.length===width,rowName+' 有 '+row.length+' 列，首行是 '+width+' 列，请保留空位与末列');
+      for(const [x,value] of row.entries()){
+        const where=rowName+'第 '+(x+1)+' 列';
+        if(listed?value==='':value==='TRANSPARENT')cells.push(null);
+        else{
+          check(value!=='',where+' 为空。无表头格表请用 TRANSPARENT 明确空位');
+          cells.push(rgb(value,where));
+        }
+      }
+    }
+    return {width,height,cells};
+  }
+  function validate(raw){
+    check(exact(raw,['width','height','cells','brand','codes']),'工程格表字段异常');
+    const {width,height,cells,codes,brand}=raw;
+    check(integer(width,1,LIMIT.side)&&integer(height,1,LIMIT.side)&&Array.isArray(cells)&&cells.length===width*height,
+      '图纸尺寸与格数不符，边长应为 1–'+LIMIT.side);
+    text(brand);
+    const unique=new Set();
+    for(const item of cells)if(item!==null){
+      check(rgb(item,'格子')===item,'工程颜色须大写');unique.add(item);
+    }
+    check(unique.size>0,'没有要放的豆子，请检查空位');
+    check(unique.size<=LIMIT.colors,'最多 '+LIMIT.colors+' 种颜色，不会自动合并相近颜色');
+    check(Array.isArray(codes)&&codes.length<=unique.size,'色号表长度有误');
+    const seen=new Set(),used=new Set();
+    for(const item of codes){
+      check(exact(item,['hex','code'])&&unique.has(item.hex),'色号表引用了格表外的颜色');
+      check(!seen.has(item.hex)&&!used.has(code(item.code)),'色号和 HEX 必须一一对应');
+      seen.add(item.hex);used.add(item.code);
+    }
+    check(!brand||codes.length===unique.size,'带色板名称的格表须保留每个颜色的色号');
+    return {width,height,cells:cells.slice(),brand,codes:codes.map(c=>({...c}))};
+  }
+  function palette(map){
+    const table=new Map(map.codes.map(({hex,code})=>[hex,code]));
+    const counts=new Map();
+    for(const hex of map.cells)if(hex!==null)counts.set(hex,(counts.get(hex)||0)+1);
+    const ordered=[...counts].sort(([a,n],[b,m])=>m-n||(a<b?-1:a>b?1:0));
+    return ordered.map(([hex,count],i)=>({
+      hex,count,code:table.get(hex)||'',symbol:table.get(hex)||'·'+String(i+1).padStart(2,'0')
+    }));
+  }
+  function parse(source){
+    const rows=lines(source);
+    if(rows[0][0]!=='色板'){
+      return validate({...mapRows(rows,0,false),brand:'',codes:[]});
+    }
+    const at=(index,...expected)=>rows[index]?.length===expected.length&&expected.every((s,j)=>rows[index][j]===s);
+    check(rows[0].length===2&&rows[0][1]&&rows[1]?.length===2&&rows[1][0]==='图纸尺寸'&&
+      at(2)&&at(3,'色号','HEX','数量'),'不支持此色板表头，需要带数量和逐格 HEX 的完整导出');
+    const brand=text(rows[0][1]),size=/^([1-9]\d{0,2})\s*×\s*([1-9]\d{0,2})$/.exec(rows[1][1]);
+    check(size,'图纸尺寸应为 列 × 行');
+    let i=4;
+    const codes=[],declared=new Map();
+    while(i<rows.length&&rows[i].length){
+      const row=rows[i++],where='第 '+i+' 行';
+      check(row.length===3,where+' 需要色号、HEX 和数量');
+      const hex=rgb(row[1],where);
+      check(!declared.has(hex),where+' 重复统计 '+hex);
+      declared.set(hex,positive(row[2],where+'的数量'));
+      codes.push({hex,code:code(row[0],where+'的色号')});
+    }
+    check(codes.length&&at(i)&&rows[i+1]?.length===2&&rows[i+1][0]==='总颗数'&&at(i+2)&&at(i+3,'逐格 HEX（空格不放豆）'),
+      '缺少总颗数或逐格 HEX 段，不能从清单推断每颗豆子的位置');
+    const total=positive(rows[i+1][1],'总颗数'),start=i+4;
+    const grid=mapRows(rows.slice(start),start,true);
+    check(grid.width===Number(size[1])&&grid.height===Number(size[2]),'图纸尺寸与逐格数据不符');
+    const result=validate({...grid,brand,codes}),colors=palette(result);
+    check(colors.reduce((n,c)=>n+c.count,0)===total,'总颗数与逐格数据不符');
+    for(const c of colors)check(declared.get(c.hex)===c.count,c.hex+' 清单 '+declared.get(c.hex)+' 颗，格表 '+c.count+' 颗');
+    return result;
+  }
+  function matrix(map,mirror=false){
+    const rows=[];
+    for(let y=0;y<map.height;y++){
+      const row=map.cells.slice(map.width*y,map.width*(y+1));
+      if(mirror)row.reverse();
+      rows.push(row.map(v=>v||'TRANSPARENT').join(','));
+    }
+    return rows.join('\r\n')+'\r\n';
+  }
+  function chart(source){
+    const rows=lines(source,512),byColor=new Map(),keys=new Set();
+    for(const [i,row] of rows.entries()){
+      const where='对照表第 '+(i+1)+' 行';
+      check(row.length===2,where+' 需要两列，分别是色号与 #RRGGBB');
+      const k=code(row[0],where+'的色号'),hex=rgb(row[1],where);
+      check(!keys.has(k)&&!byColor.has(hex),where+' 重复使用色号或 HEX，不能自动决定');
+      keys.add(k);byColor.set(hex,k);
+    }
+    return byColor;
+  }
+  const api={LIMIT,check,exact,integer,code,parse,validate,palette,matrix,chart};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.BeadGrid=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const G=root.BeadGrid||require('./grid.js');
+  const {check,integer,exact}=G;
+  function layout(grid,size,mirror){
+    check(integer(size,5,58)&&typeof mirror==='boolean','底板边长应为 5–58 的整数，方向应为正向或左右镜像');
+    const {width,height}=grid,nx=Math.ceil(width/size),ny=Math.ceil(height/size);
+    function at(x,y){
+      if(!integer(x,0,width-1)||!integer(y,0,height-1))return -1;
+      return y*width+(mirror?width-1-x:x);
+    }
+    function locate(index){
+      check(integer(index,0,width*height-1),'找不到该格');
+      const original=index%width,y=Math.floor(index/width),x=mirror?width-1-original:original;
+      return {x,y,original,board:Math.floor(y/size)*nx+Math.floor(x/size),u:x%size,v:y%size};
+    }
+    function area(board){
+      if(board===null)return {x:0,y:0,w:width,h:height};
+      check(integer(board,0,nx*ny-1),'底板编号无效');
+      const x=board%nx*size,y=Math.floor(board/nx)*size;
+      return {x,y,w:Math.min(size,width-x),h:Math.min(size,height-y)};
+    }
+    function indices(board){
+      const {x,y,w,h}=area(board),result=[];
+      for(let r=y;r<y+h;r++)for(let col=x;col<x+w;col++)result.push(at(col,r));
+      return result;
+    }
+    return {at,locate,area,indices,nx,ny,count:nx*ny};
+  }
+  const fields=['size','mirror','single','cursor','filter','done','names','hidden'];
+  function start(map){
+    return {size:29,mirror:false,single:false,cursor:map.cells.findIndex(Boolean),filter:null,done:[],names:[],hidden:[]};
+  }
+  function colors(grid,state){
+    const extra=new Map(state.names.map(r=>[r.hex,r.code]));
+    const keys=new Set();
+    return G.palette(grid).map(r=>{
+      const symbol=extra.get(r.hex)||r.symbol;
+      check(!keys.has(symbol),'色号 '+symbol+' 在本图中对应多种颜色，请先修正对照表');
+      keys.add(symbol);
+      return {...r,symbol,hidden:state.hidden.includes(r.hex)};
+    });
+  }
+  function validate(grid,state){
+    check(exact(state,fields),'工程进度字段不完整或版本不符');
+    const {size,mirror,single,cursor,filter,done,names,hidden}=state;
+    layout(grid,size,mirror);
+    check(typeof single==='boolean'&&integer(cursor,0,grid.cells.length-1),'工程光标位置或分板状态有误');
+    const present=new Set(grid.cells.filter(Boolean));
+    check(filter===null||present.has(filter),'筛选颜色不在图中');
+    check(Array.isArray(done)&&done.length<=grid.cells.length&&done.every(i=>integer(i,0,grid.cells.length-1)&&grid.cells[i])&&
+      new Set(done).size===done.length,'进度有空位、重复或超界的格子');
+    check(Array.isArray(hidden)&&hidden.length<=present.size&&hidden.every(k=>present.has(k))&&
+      new Set(hidden).size===hidden.length,'隐藏的色号不在图中或有重复');
+    check(Array.isArray(names)&&names.length<=present.size,'自定义色号过多');
+    const seen=new Set();
+    for(const row of names){
+      check(exact(row,['hex','code'])&&present.has(row.hex)&&!seen.has(row.hex),'自定义色号指向未知颜色或重复');
+      G.code(row.code);seen.add(row.hex);
+    }
+    colors(grid,state);
+    return {size,mirror,single,cursor,filter,done:[...done],names:names.map(x=>({...x})),hidden:[...hidden]};
+  }
+  function view(grid,state){
+    const plan=layout(grid,state.size,state.mirror),point=plan.locate(state.cursor);
+    const board=state.single?point.board:null;
+    const area=plan.area(board),indices=plan.indices(board);
+    const marked=new Set(state.done);
+    const allowed=i=>!!grid.cells[i]&&(!state.filter||grid.cells[i]===state.filter);
+    const matches=indices.filter(allowed);
+    const remaining=matches.filter(i=>!marked.has(i));
+    const row=matches.filter(i=>Math.floor(i/grid.width)===point.y);
+    const rowLeft=row.filter(i=>!marked.has(i));
+    function next(){
+      const i=indices.indexOf(state.cursor);
+      for(let n=1;n<=indices.length;n++){
+        const target=indices[(i+n)%indices.length];
+        if(allowed(target)&&!marked.has(target))return target;
+      }
+      return -1;
+    }
+    return {plan,point,board,area,indices,marked,allowed,matches,remaining,rowLeft,next};
+  }
+  function stats(grid,state){
+    const done=new Set(state.done);
+    const counts=colors(grid,state).map(c=>({...c,placed:0,local:0,localDone:0}));
+    const counter=new Map(counts.map(c=>[c.hex,c]));
+    const {indices}=view(grid,state);
+    for(const i of done)counter.get(grid.cells[i]).placed++;
+    for(const i of indices){
+      const c=counter.get(grid.cells[i]);
+      if(c){c.local++;if(done.has(i))c.localDone++;}
+    }
+    return counts;
+  }
+  function applyChart(grid,state,byColor){
+    const present=new Set(grid.cells.filter(Boolean));
+    const table=new Map(state.names.map(({hex,code})=>[hex,code]));
+    let matched=0;
+    for(const [hex,code] of byColor)if(present.has(hex)){matched++;table.set(hex,code);}
+    check(matched,'没有精确相同的 #RRGGBB，不会按近似颜色匹配');
+    const names=[...table].map(([hex,code])=>({hex,code}));
+    const proposed=validate(grid,{...state,names});
+    return {names:proposed.names,matched,unmatched:present.size-matched,extra:byColor.size-matched};
+  }
+  function serialize(grid,state){
+    const safe=G.validate(grid),checked=validate(safe,state);
+    const body=JSON.stringify({version:'beadside/1',grid:safe,state:checked});
+    check(new TextEncoder().encode(body).length<=G.LIMIT.project,'工程超过 1 MiB');
+    return body;
+  }
+  function restore(body){
+    check(typeof body==='string'&&body.length<=G.LIMIT.project&&new TextEncoder().encode(body).length<=G.LIMIT.project,'工程超过 1 MiB');
+    let raw;try{raw=JSON.parse(body);}catch{throw Error('工程 JSON 解析失败');}
+    check(exact(raw,['version','grid','state'])&&raw.version==='beadside/1','工程字段或版本不符');
+    const grid=G.validate(raw.grid);
+    return {grid,state:validate(grid,raw.state)};
+  }
+  class Progress{
+    constructor(grid,state){
+      this.grid=G.validate(grid);this.state=validate(this.grid,state||start(this.grid));this.past=[];this.future=[];
+    }
+    configure(patch){this.state=validate(this.grid,{...this.state,...patch});}
+    record(patch){
+      check(Object.keys(patch).every(k=>['done','names','hidden'].includes(k)),'只撤回拼制或标注修改');
+      const before={};
+      for(const k of Object.keys(patch))before[k]=this.state[k];
+      if(JSON.stringify(patch)===JSON.stringify(before))return false;
+      this.configure(patch);this.past.push({before,after:patch});
+      if(this.past.length>60)this.past.shift();
+      this.future=[];return true;
+    }
+    toggle(index=this.state.cursor){
+      const v=view(this.grid,this.state);
+      check(v.indices.includes(index)&&v.allowed(index),'空格、当前板外或筛选外的格子不能标记');
+      if(v.marked.has(index))v.marked.delete(index);else v.marked.add(index);
+      return this.record({done:[...v.marked]});
+    }
+    markRow(){
+      const {rowLeft}=view(this.grid,this.state);
+      return rowLeft.length?this.record({done:this.state.done.concat(rowLeft)}):false;
+    }
+    undo(){
+      if(!this.past.length)return false;
+      const change=this.past.pop();this.configure(change.before);this.future.push(change);return true;
+    }
+    redo(){
+      if(!this.future.length)return false;
+      const change=this.future.pop();this.configure(change.after);this.past.push(change);return true;
+    }
+  }
+  const api={layout,view,start,validate,colors,stats,applyChart,restore,serialize,Progress};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.BeadLayout=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const G=root.BeadGrid||require('./grid.js');
+  // A small hand-drawn harbour. Each letter represents one actual bead.
+  function harbour(){
+    const ink={n:'#183F56',t:'#237D88',a:'#66C4BD',m:'#AFEBDA',w:'#FFFFFF',r:'#EB6246',y:'#FFBF44',o:'#F78A53',b:'#366D9C'};
+    const cells=Array.from({length:28},()=>Array(39).fill(null));
+    function stripe(x,y,s){
+      for(const [i,c] of [...s].entries()){
+        if(c===' ')continue;
+        if(!(c in ink)||!cells[y]||x+i<0||x+i>=39)throw Error('sample position');
+        cells[y][x+i]=ink[c];
+      }
+    }
+    function sprite(x,y,rows){rows.forEach((r,i)=>stripe(x,y+i,r));}
+    sprite(1,1,[
+      '            www',
+      '          wwwwwww   nn   nn',
+      '         mmmmmmmmm    n n',
+      '                       n'
+    ]);
+    sprite(28,4,[
+      '    yyyy','  yyyyyyyy',' yyyyyyyyyy',' yyyyyyyyyy','yyyyyyyyyyy',
+      'yyyyyyyyyyy','ooooooooooo',' ooooooooo','   ooooo'
+    ]);
+    sprite(22,9,['   www','  wwwww    www',' mmmmmmmmmmmmmm']);
+    for(let i=0;i<9;i++){
+      const left=[0,0,1,0,2,3,6,8,14][i];
+      const right=[39,38,39,39,37,36,33,28,23][i];
+      stripe(left,18+i,['b','t','a','t','t','a','b','t','a'][i].repeat(right-left));
+    }
+    stripe(19,18,'nnn  bbb   mmmm');
+    stripe(5,19,'aaaammmm       www    yyy');
+    stripe(4,21,'nnb  mmmm      mm     www');
+    stripe(7,23,'mmmm   nnn     ww    mm');
+    stripe(13,24,'twwt   aaann');
+    stripe(17,25,'mm    mm');
+    stripe(0,17,'  nnn   nnnnnnn');
+    sprite(0,19,[' nnnnnnnnnnnnnnn','nntttttnnnnttnnnnn','  nnbbbbnnnnttttnnn','      nnnnnnnbbbnn']);
+    sprite(3,1,[
+      '     n',
+      '    rnn',
+      '   rrrrn',
+      '  nnnnnnn',
+      '  nwywywn',
+      '  nyyyyon',
+      ' nnnnnnnnn',
+      '  nrrrrrn',
+      '  nwwwwwn',
+      '  nwwnnwn',
+      '  nwwwwwn',
+      ' nrrrrrrrn',
+      ' nrrrrrrrn',
+      ' nwwwwwwwn',
+      ' nwwnnnwwn',
+      ' nwwnnnwwn',
+      ' nwwnnnwwn',
+      'nnnnnnnnnnn'
+    ]);
+    sprite(20,10,[
+      '     nrrr',
+      '    wnrr',
+      '   wwnw',
+      '  wwwnww',
+      ' wwwwnwww',
+      'wwwwwnwwww',
+      '  nnnnnnn',
+      ' nrrrrrrrrn',
+      '  noooooon',
+      '   nnnnnn'
+    ]);
+    stripe(30,20,'wwww');
+    stripe(15,27,'ttaa');
+    return G.validate({width:39,height:28,cells:cells.flat(),brand:'',codes:[]});
+  }
+  const api={harbour};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.BeadSample=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  // Small ZIPs for generated worksheets. Only flat file names and stored data.
+  const lut=Uint32Array.from({length:256},(_,n)=>{
+    for(let j=0;j<8;j++)n=(n&1)?(n>>>1)^0xedb88320:n>>>1;
+    return n>>>0;
+  });
+  function crc32(data){
+    let crc=0xffffffff;
+    for(let i=0;i<data.length;i++)crc=(crc>>>8)^lut[(crc^data[i])&255];
+    return (~crc)>>>0;
+  }
+  function header(n){
+    const data=new Uint8Array(n),view=new DataView(data.buffer);
+    return {data,u16:(at,v)=>view.setUint16(at,v,true),u32:(at,v)=>view.setUint32(at,v,true)};
+  }
+  function zip(files){
+    if(!Array.isArray(files)||!files.length||files.length>16)throw Error('打包文件数量有误');
+    const used=new Set(),local=[],directory=[];
+    const encoder=new TextEncoder();
+    let offset=0,dirSize=0;
+    for(const entry of files){
+      const {name,bytes}=entry;
+      if(typeof name!=='string'||!/^[a-z][a-z0-9_-]{0,40}\.[a-z]{2,4}$/.test(name)||used.has(name))
+        throw Error('打包文件名无效或重复');
+      if(!(bytes instanceof Uint8Array)||!bytes.length||offset+bytes.length>32*1024*1024)
+        throw Error('请使用较小的图样');
+      used.add(name);
+      const key=encoder.encode(name),a=header(30),b=header(46),crc=crc32(bytes);
+      a.u32(0,0x04034b50);a.u16(4,20);a.u16(6,0x800);a.u16(12,0x21);
+      a.u32(14,crc);a.u32(18,bytes.length);a.u32(22,bytes.length);a.u16(26,key.length);
+      b.u32(0,0x02014b50);b.u16(4,20);
+      b.data.set(a.data.subarray(4),6);b.u32(42,offset);
+      local.push(a.data,key,bytes);directory.push(b.data,key);
+      offset+=30+key.length+bytes.length;dirSize+=46+key.length;
+    }
+    const end=header(22);
+    end.u32(0,0x06054b50);end.u16(8,files.length);end.u16(10,files.length);
+    end.u32(12,dirSize);end.u32(16,offset);
+    return new Blob([...local,...directory,end.data],{type:'application/zip'});
+  }
+  const api={zip,crc32};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.BeadArchive=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const G=root.BeadGrid||require('./grid.js'),L=root.BeadLayout||require('./layout.js');
+  const A=root.BeadArchive||require('./archive.js');
+  const navy='#17364C',blue='#275C72',teal='#106B69',coral='#BA4127',paper='#FFFDF7';
+  function light(hex){
+    const s=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)/255)
+      .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    return .2126*s[0]+.7152*s[1]+.0722*s[2]>.179;
+  }
+  function metrics(grid,count){
+    const side=Math.max(grid.width,grid.height),unit=side>95?28:side>60?32:side>36?38:48;
+    const width=Math.max(950,unit*grid.width+144),left=Math.floor((width-unit*grid.width)/2),top=161;
+    const columns=Math.floor((width-88)/282),legend=top+grid.height*unit+84;
+    const height=legend+Math.ceil(count/columns)*51+91;
+    return {width,height,unit,left,top,columns,legend};
+  }
+  function format(grid,state,mirror){
+    const plan=L.layout(grid,state.size,mirror),colors=L.colors(grid,state);
+    const table=new Map(colors.map(row=>[row.hex,row]));
+    const total=colors.reduce((n,c)=>n+c.count,0),empty=grid.cells.length-total;
+    const dims=metrics(grid,colors.length);
+    return {plan,colors,table,total,empty,dims};
+  }
+  function render(grid,state,mirror){
+    const {plan,colors,table,total,empty,dims}=format(grid,state,mirror);
+    const {width,height,unit,left,top,columns,legend}=dims;
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d',{alpha:false});
+    if(!ctx)throw Error('无法创建图纸画布，请缩小格表');
+    const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+    const print=(t,x,y,size,color=navy,align='left',weight=550,max=0)=>{
+      ctx.font=weight+' '+size+'px system-ui,"Microsoft YaHei",sans-serif';
+      ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
+      if(max)ctx.fillText(t,x,y,max);else ctx.fillText(t,x,y);
+    };
+    const band=mirror?coral:teal;
+    rect(0,0,width,height,paper);rect(0,0,width,81,navy);
+    rect(0,81,width,5,band);
+    print('翻豆',38,39,31,'#FFD07B','left',800);
+    print(mirror?'左右镜像  /  施工图':'正向  /  施工图',144,39,28,'#FFFFFF','left',720);
+    print(grid.width+' 列 × '+grid.height+' 行    '+total+' 颗    '+empty+' 空位    '+colors.length+' 色',width-38,40,19,'#FFFFFF','right');
+    print('底板 '+state.size+' × '+state.size+' 格  ·  横向 '+plan.nx+' 板，纵向 '+plan.ny+' 板',40,111,18,blue);
+    print(mirror?'左端为原图第 '+grid.width+' 列，右端为原图第 1 列':'从左到右与原格表同向',width-40,111,18,band,'right');
+    const right=left+unit*grid.width,bottom=top+unit*grid.height;
+    const numberSize=Math.min(17,Math.floor(unit*.51));
+    for(let x=0;x<grid.width;x++){
+      const cx=left+(x+.5)*unit;
+      print(x+1,cx,top-17,numberSize,x%state.size===0?coral:blue,'center');
+      print(x+1,cx,bottom+18,numberSize,x%state.size===0?coral:blue,'center');
+    }
+    for(let y=0;y<grid.height;y++){
+      const cy=top+(y+.5)*unit;
+      print(y+1,left-13,cy,numberSize,y%state.size===0?coral:blue,'right');
+      print(y+1,right+13,cy,numberSize,y%state.size===0?coral:blue);
+      for(let x=0;x<grid.width;x++){
+        const px=left+unit*x,py=top+unit*y,cx=px+unit/2;
+        const hex=grid.cells[plan.at(x,y)],entry=table.get(hex);
+        rect(px,py,unit,unit,hex||'#E6EAE9');
+        if(!hex){
+          rect(cx-1.5,cy-1.5,3,3,'#7C9095');
+        }else if(!entry.hidden){
+          const font=Math.min(20,Math.floor(unit*.51));
+          const color=light(hex)?'#000000':'#FFFFFF';
+          const symbol=entry.symbol;
+          if(symbol.length>4){
+            const half=Math.ceil(symbol.length/2);
+            print(symbol.slice(0,half),cx,cy-unit*.20,Math.floor(unit*.36),color,'center',650,unit-5);
+            print(symbol.slice(half),cx,cy+unit*.20,Math.floor(unit*.36),color,'center',650,unit-5);
+          }else print(symbol,cx,cy,font,color,'center',700,unit-5);
+        }
+      }
+    }
+    const line=(n,v)=>{
+      const end=n===0||n===(v?grid.width:grid.height),joint=n%state.size===0&&!end;
+      const w=end?3:joint?4:n%5===0?2:1;
+      const tone=end?navy:joint?coral:n%5===0?'#3F6268':'#829398';
+      const pos=(v?left:top)+unit*n-Math.floor(w/2);
+      if(v)rect(pos,top,w,bottom-top,tone);else rect(left,pos,right-left,w,tone);
+      if(joint){
+        if(v)rect(pos+1,top,1,bottom-top,'#FFE3A8');else rect(left,pos+1,right-left,1,'#FFE3A8');
+      }
+    };
+    for(let i=0;i<=grid.width;i++)line(i,true);
+    for(let i=0;i<=grid.height;i++)line(i,false);
+    print('用豆表',43,legend-25,22,navy,'left',750);
+    print('灰底点为空位，红线为板缝。带 · 的编号只用于本图。',width-43,legend-25,17,blue,'right');
+    const slot=(width-88)/columns;
+    for(const [i,c] of colors.entries()){
+      const x=44+Math.floor(i%columns*slot),y=legend+Math.floor(i/columns)*51;
+      rect(x,y,slot-12,44,'#EFF2ED');rect(x+8,y+7,30,30,'#9DAEAC');rect(x+9,y+8,28,28,c.hex);
+      print(c.symbol,x+46,y+22,17,navy,'left',750,78);
+      print(c.hex,x+132,y+22,15,blue);
+      print(c.count+' 颗',x+slot-21,y+22,16,navy,'right',600,61);
+      if(c.hidden)rect(x+46,y+36,68,3,coral);
+    }
+    print('红色下划线表示格内隐藏编号，仍需放豆。按显示方向数行列。请先核对方向与色号。',43,height-54,17,blue);
+    print('图纸按格计数，打印尺寸不对应实际底板。',43,height-25,16,blue);
+    return canvas;
+  }
+  async function png(grid,state,mirror){
+    const canvas=render(grid,state,mirror);
+    try{
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob||!blob.size)throw Error('无法编码 PNG，请减小图纸再试');
+      return blob;
+    }finally{canvas.width=0;canvas.height=0;}
+  }
+  function legend(grid,state){
+    const {colors}=format(grid,state,false);
+    return '\uFEFF图上编号,HEX,数量,格内显示\r\n'+colors.map(c=>[c.symbol,c.hex,c.count,c.hidden?'隐藏':'显示'].join(',')).join('\r\n')+'\r\n';
+  }
+  async function pair(grid,state){
+    const map=G.validate(grid),settings=L.validate(map,state);
+    const encode=s=>new TextEncoder().encode(s);
+    const parts=[];
+    for(const mirror of [false,true]){
+      const base=mirror?'mirror':'front';
+      const image=await png(map,settings,mirror);
+      parts.push({name:base+'.png',bytes:new Uint8Array(await image.arrayBuffer())},
+        {name:base+'.csv',bytes:encode(G.matrix(map,mirror))});
+    }
+    parts.push({name:'legend.csv',bytes:encode(legend(map,settings))});
+    parts.push({name:'readme.txt',bytes:encode([
+      '翻豆 · 正反工作图','',
+      'front 与导入的原始格表同向，mirror 是整张格表的左右镜像。格内编号始终正读。',
+      'PNG 是全图，标记的是整图显示坐标。红线是板缝，灰底点为空位，白色格仍要放豆。',
+      'legend.csv 为两张图共用的数量表，带 · 的编号仅在本图内使用。请按文本查看色号。',
+      'front.csv 和 mirror.csv 只记录 #RRGGBB 和 TRANSPARENT，不含色号与进度。',
+      '若将 mirror.csv 再导入，请保持正向，再次切换镜像会回到原方向。',
+      '若要续拼，请从工作台另存工程 JSON。打印前自行核对方向与缩放。'
+    ].join('\r\n'))});
+    return A.zip(parts);
+  }
+  const api={light,metrics,format,render,png,legend,pair};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.BeadSheet=api;
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const PAD=23,NAVY='#17364C',ORANGE='#BC431D',PAPER='#EFF1EC';
+  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+  class Board{
+    constructor(frame,stage,canvas,select,move){
+      this.frame=frame;this.stage=stage;this.canvas=canvas;
+      this.select=select;this.move=move;
+      this.zoom=null;this.painting=false;
+      frame.addEventListener('scroll',()=>this.schedule());
+      window.addEventListener('resize',()=>{if(this.grid)this.resize(true);});
+      canvas.addEventListener('click',e=>{
+        const box=canvas.getBoundingClientRect();
+        if(e.clientX<box.left+PAD||e.clientX>=box.right-PAD||
+          e.clientY<box.top+PAD||e.clientY>=box.bottom-PAD)return;
+        const rect=stage.getBoundingClientRect();
+        const col=Math.floor((e.clientX-rect.left-PAD)/this.pitch),row=Math.floor((e.clientY-rect.top-PAD)/this.pitch);
+        const {area,plan}=this.view;
+        if(col>=0&&col<area.w&&row>=0&&row<area.h)this.select(plan.at(area.x+col,area.y+row));
+      });
+      canvas.addEventListener('keydown',e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        if(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Home','End',' ','Enter','n','N'].includes(e.key)){
+          e.preventDefault();
+          if(!e.repeat||e.key.startsWith('Arrow'))this.move(e.key);
+        }
+      });
+    }
+    update(grid,state,view,colors,showCodes,center=false){
+      const resized=this.grid!==grid||this.view?.area.w!==view.area.w||this.view?.area.h!==view.area.h;
+      this.grid=grid;this.state=state;this.view=view;this.showCodes=showCodes;
+      this.colors=new Map(colors.map(c=>[c.hex,{...c,ink:BeadSheet.light(c.hex)?'#000000':'#FFFFFF'}]));
+      if(resized)this.resize(center);
+      else{
+        if(center)this.ensureVisible(false);
+        this.draw();
+      }
+    }
+    schedule(){
+      if(this.painting)return;
+      this.painting=true;requestAnimationFrame(()=>{this.painting=false;this.draw();});
+    }
+    resize(center){
+      const {area}=this.view,{frame,canvas,stage}=this;
+      const maxH=Math.max(110,parseFloat(getComputedStyle(frame).maxHeight)-2);
+      const available=frame.offsetWidth-2;
+      const unit=clamp(Math.floor(Math.min((available-2*PAD)/area.w,(maxH-2*PAD)/area.h)),2,44);
+      this.pitch=this.zoom||unit;
+      const hint=document.getElementById('density');
+      if(hint)hint.hidden=this.pitch>=12;
+      const w=area.w*this.pitch+2*PAD,h=area.h*this.pitch+2*PAD;
+      stage.style.width=w+'px';stage.style.height=h+'px';
+      stage.style.marginBlock=Math.max(0,(110-h)/2)+'px';
+      canvas.style.width=canvas.style.height='1px';
+      const cw=Math.min(w,frame.clientWidth),ch=Math.min(h,frame.clientHeight);
+      this.ratio=Math.min(2,window.devicePixelRatio||1);
+      canvas.style.width=cw+'px';canvas.style.height=ch+'px';
+      canvas.width=Math.round(cw*this.ratio);canvas.height=Math.round(ch*this.ratio);
+      this.cw=cw;this.ch=ch;
+      if(center)this.ensureVisible(true);
+      else frame.scrollTo(0,0);
+      this.draw();
+    }
+    magnify(step){
+      this.zoom=step?clamp(this.pitch+(step>0?Math.max(3,Math.ceil(this.pitch*.42)):-Math.max(3,Math.ceil(this.pitch*.28))),2,60):null;
+      this.resize(step!==0);
+    }
+    locate(){
+      this.zoom=Math.max(35,this.pitch);this.resize(true);
+    }
+    ensureVisible(always){
+      const {point,area}=this.view,{frame,pitch}=this;
+      const x=(point.x-area.x+.5)*pitch+PAD,y=(point.y-area.y+.5)*pitch+PAD;
+      const nearEdge=(p,scroll,size)=>p-scroll<PAD+pitch/2||p-scroll>size-PAD-pitch/2;
+      if(always||nearEdge(x,frame.scrollLeft,frame.clientWidth))frame.scrollLeft=x-frame.clientWidth/2;
+      if(always||nearEdge(y,frame.scrollTop,frame.clientHeight))frame.scrollTop=y-frame.clientHeight/2;
+    }
+    draw(){
+      if(!this.grid)return;
+      const {canvas,cw,ch,ratio,frame,pitch:u,grid,state,view,colors}=this;
+      const {area,point,plan,marked}=view;
+      const ctx=canvas.getContext('2d',{alpha:false});
+      const ox=PAD-frame.scrollLeft,oy=PAD-frame.scrollTop;
+      const col0=clamp(Math.floor(-ox/u),0,area.w),col1=clamp(Math.ceil((cw-ox)/u),0,area.w);
+      const row0=clamp(Math.floor(-oy/u),0,area.h),row1=clamp(Math.ceil((ch-oy)/u),0,area.h);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+      function dot(x,y,r,color){
+        ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+      }
+      function text(t,x,y,px,color,max=100){
+        ctx.font='bold '+px+'px Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillStyle=color;ctx.fillText(t,x,y,max);
+      }
+      rect(0,0,cw,ch,PAPER);
+      ctx.save();ctx.beginPath();ctx.rect(PAD-2,PAD-2,cw-PAD*2+4,ch-PAD*2+4);ctx.clip();
+      for(let r=row0;r<row1;r++)for(let c=col0;c<col1;c++){
+        const i=plan.at(area.x+c,area.y+r),hex=grid.cells[i];
+        const x=ox+c*u,y=oy+r*u,cx=x+u*.5,cy=y+u*.5;
+        if(!hex){
+          if(u>=6)dot(cx,cy,Math.min(2,u*.085),'#A4B4B2');
+          continue;
+        }
+        const color=colors.get(hex),muted=state.filter&&state.filter!==hex,done=marked.has(i);
+        const codes=this.showCodes&&u>=18;
+        if(muted)ctx.globalAlpha=.19;
+        if(u<8){
+          rect(x,y,u,u,hex);
+          rect(x,y,1,1,color.ink);
+          if(done)rect(x,y+u-1,u,1,color.ink);
+        }else if(codes){
+          rect(x+.5,y+.5,u-1,u-1,hex);
+          if(hex==='#FFFFFF'){ctx.strokeStyle='#B7C3C4';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,u-1,u-1);}
+          if(!color.hidden&&!done){
+            if(color.symbol.length<=4)text(color.symbol,cx,cy+.5,clamp(u*.45,10,20),color.ink,u-3);
+            else{
+              const split=Math.ceil(color.symbol.length/2);
+              text(color.symbol.slice(0,split),cx,cy-u*.19,clamp(u*.34,8,18),color.ink,u-3);
+              text(color.symbol.slice(split),cx,cy+u*.19,clamp(u*.34,8,18),color.ink,u-3);
+            }
+          }
+        }else{
+          dot(cx,cy+.45,u*.486,'#AAB9B7');
+          dot(cx,cy-.3,u*.466,hex);
+          dot(cx,cy-.05,u*.205,'#182E4740');
+          dot(cx,cy+u*.028,u*.156,PAPER);
+          if(u>12){
+            ctx.beginPath();ctx.arc(cx,cy,u*.37,Math.PI*1.1,Math.PI*1.55);
+            ctx.strokeStyle='#FFFFFF66';ctx.lineWidth=Math.max(1,u*.065);ctx.stroke();
+          }
+        }
+        if(done&&u>=8){
+          dot(cx,cy,u*.36,'#114D49');
+          ctx.beginPath();ctx.moveTo(x+.31*u,y+.51*u);ctx.lineTo(x+.46*u,y+.65*u);ctx.lineTo(x+.71*u,y+.35*u);
+          ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,u*.08);ctx.stroke();
+        }
+        ctx.globalAlpha=1;
+      }
+      for(const vertical of [true,false]){
+        const first=vertical?col0:row0,last=vertical?col1:row1,offset=vertical?area.x:area.y;
+        for(let i=first;i<=last;i++){
+          const n=offset+i;
+          const joint=n%state.size===0&&n!==0&&i!==0&&i!==(vertical?area.w:area.h);
+          if(!joint&&(n%5||u<8))continue;
+          const size=joint?2:1,color=joint?'#E06936':'#24445A27';
+          if(vertical)rect(ox+u*i-(joint?1:0),oy,size,area.h*u,color);
+          else rect(ox,oy+u*i-(joint?1:0),area.w*u,size,color);
+        }
+      }
+      const px=ox+(point.x-area.x)*u,py=oy+(point.y-area.y)*u;
+      for(const [tone,thickness] of [['#FFFFFF',4],['#B83111',2]]){
+        ctx.lineWidth=thickness;ctx.strokeStyle=tone;ctx.strokeRect(px,py,Math.max(3,u),Math.max(3,u));
+      }
+      ctx.restore();
+      for(const vertical of [true,false]){
+        const first=vertical?col0:row0,last=vertical?col1:row1;
+        const focus=vertical?point.x:point.y,offset=vertical?area.x:area.y;
+        const interval=u>=24?1:u>=6?5:10;
+        for(let i=first;i<last;i++){
+          const n=offset+i,c=(vertical?ox:oy)+(i+.5)*u,edge=vertical?cw:ch;
+          if(c<PAD||c>edge-PAD)continue;
+          if(n!==focus&&((n+1)%interval!==0||Math.abs(n-focus)*u<19))continue;
+          const value=n+1,ink=n===focus?ORANGE:NAVY;
+          if(vertical){
+            text(value,c,11,11,ink);text(value,c,ch-10,11,ink);
+          }else{
+            text(value,10,c,11,ink);text(value,cw-11,c,11,ink);
+          }
+        }
+      }
+    }
+  }
+  root.BeadBoard=Board;
+})(globalThis);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const G=BeadGrid,L=BeadLayout,S=BeadSheet;
+  const $=id=>document.getElementById(id);
+  const put=(id,value)=>{$(id).textContent=value;};
+  const on=(id,fn)=>$(id).addEventListener('click',fn);
+  const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value));
+  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;};
+  const modal=$('modal'),holder=$('body'),palette=$('palette');
+  const board=new BeadBoard($('frame'),$('stage'),$('canvas'),pick,move);
+  let progress,grid,state,view,colors,total,sample,showCodes=false,quick=false;
+  let saved,requested,confirm,epoch=0,optionKey='';
+  let buttons=new Map();
+  const guard=(test,message)=>{if(!test)throw Error(message);};
+  function feedback(message,error=false){
+    put('notice',message);$('notice').parentElement.classList.toggle('error',error);
+  }
+  function stamp(){
+    return JSON.stringify([state.size,state.mirror,state.single,state.cursor,state.filter,state.done,state.names,state.hidden]);
+  }
+  function dirty(){
+    const key=stamp(),pending=saved!==key;
+    const widthPending=$('size').value!==String(state.size);
+    $('pending').hidden=!widthPending;$('resize').classList.toggle('primary',widthPending);
+    put('pending','仍按 '+state.size+' 格分板。请点「应用」，或在板宽框内按 Esc 恢复。');
+    $('ack').hidden=widthPending||!pending||key!==requested;
+    put('dirty',!pending?'':key===requested?'请核实下载':'尚未保存');
+  }
+  function dialog(title,items=[],ok='',handler=null){
+    epoch++;confirm=handler;
+    put('modalTitle',title);put('problem','');put('cancel',ok?'取消':'关闭');put('confirm',ok);
+    $('confirm').hidden=!ok;$('confirm').disabled=false;
+    holder.replaceChildren(...items);if(!modal.open)modal.showModal();
+    modal.scrollTop=0;$('cancel').focus({preventScroll:true});
+    return epoch;
+  }
+  function close(){
+    epoch++;confirm=null;modal.close();holder.replaceChildren();
+  }
+  function current(id){return epoch===id&&modal.open;}
+  on('cancel',close);modal.addEventListener('cancel',e=>{e.preventDefault();close();});
+  on('confirm',async()=>{
+    if(!confirm||$('confirm').disabled)return;
+    const id=epoch;$('confirm').disabled=true;put('problem','');
+    try{await confirm(id);}
+    catch(error){if(current(id)){put('problem',error.message);$('problem').scrollIntoView({block:'nearest'});}}
+    finally{if(current(id))$('confirm').disabled=false;}
+  });
+  function download(blob,name){
+    const link=el('a'),url=URL.createObjectURL(blob);
+    link.download=name;link.href=url;document.body.append(link);
+    link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),40000);
+  }
+  function init(map,settings,isSample=false){
+    const session=new L.Progress(map,settings);
+    grid=session.grid;progress=session;state=session.state;
+    sample=isSample;optionKey='';board.zoom=null;buttons.clear();palette.replaceChildren();
+    showCodes=false;quick=false;requested=null;
+    total=grid.cells.filter(Boolean).length;
+    saved=settings||isSample?stamp():null;
+    $('size').value=state.size;$('sample').hidden=!sample;
+    put('title',sample?'灯塔港':grid.brand||'我的拼豆图');
+    refresh(true);
+  }
+  function renderOptions(){
+    const {plan,board:active}=view;
+    const key=[plan.count,state.size,state.mirror].join('/');
+    const select=$('board');
+    if(optionKey!==key){
+      const opts=document.createDocumentFragment();
+      opts.append(new Option('整图 · '+plan.count+' 板','all'));
+      for(let i=0;i<plan.count;i++){
+        const a=plan.area(i);
+        opts.append(new Option('第 '+(i+1)+' 板 · '+(Math.floor(i/plan.nx)+1)+'排'+(i%plan.nx+1)+'列 · '+a.w+'×'+a.h,String(i)));
+      }
+      select.replaceChildren(opts);optionKey=key;
+    }
+    select.value=active===null?'all':String(active);
+  }
+  function colorRows(){
+    let totalLocal=0,doneLocal=0;
+    for(const c of colors){
+      let b=buttons.get(c.hex);
+      if(!b){
+        b=el('button','','color');b.dataset.hex=c.hex;
+        const swatch=el('span','','chip'),name=el('span'),stats=el('span','','number');
+        swatch.style.backgroundColor=c.hex;
+        name.append(el('b'),el('small',c.hex));stats.append(el('span'),el('progress'));
+        b.append(swatch,name,stats);buttons.set(c.hex,b);palette.append(b);
+      }
+      b.setAttribute('aria-pressed',String(state.filter===c.hex));
+      const count=b.querySelector('.number span'),meter=b.querySelector('progress');
+      b.querySelector('b').textContent=c.symbol+(c.hidden?' · 隐字':'');
+      count.textContent=c.localDone+' / '+c.local;
+      b.title='整图 '+c.placed+' / '+c.count+' 颗';
+      meter.max=c.local||1;meter.value=c.localDone;meter.setAttribute('aria-label',c.symbol+' 已放数量');
+      b.setAttribute('aria-label',c.symbol+' '+c.hex+' 当前范围已放 '+c.localDone+' 颗，共 '+c.local+' 颗');
+      totalLocal+=c.local;doneLocal+=c.localDone;
+    }
+    put('allCount',doneLocal+' / '+totalLocal+' 颗');
+    put('scope',(state.single?'第 '+(view.board+1)+' 板':'整图')+' · 已放 / 应放');
+    $('choice').hidden=!state.filter;
+    const chosen=colors.find(c=>c.hex===state.filter);
+    if(chosen){
+      put('activeColor',chosen.symbol+' · '+chosen.hex);
+      put('hide',chosen.hidden?'恢复格内编号':'隐藏格内编号');
+    }
+    press('all',!state.filter);
+  }
+  function describe(){
+    const {point,allowed,marked,remaining,rowLeft}=view;
+    const i=state.cursor,hex=grid.cells[i],done=marked.has(i),which=colors.find(c=>c.hex===hex);
+    $('swatch').style.backgroundColor=hex||'';$('swatch').classList.toggle('empty',!hex);
+    put('cursor',!hex?'空位 · 不放豆':which.symbol+'　'+hex+' · '+(done?'已放':'待放')+(!allowed(i)?' · 筛选外':''));
+    put('coords','图上 '+(point.y+1)+' 行 '+(point.x+1)+' 列 · 原图第 '+(point.original+1)+' 列 · 第 '+(point.board+1)+' 板内 '+(point.v+1)+' 行 '+(point.u+1)+' 列');
+    put('orientation',state.mirror?'左右镜像 · 左端对应原图第 '+(grid.width-view.area.x)+' 列':
+      '正向 · 从原图第 '+(view.area.x+1)+' 列开始');
+    $('orientation').parentElement.classList.toggle('reverse',state.mirror);
+    $('mark').disabled=!allowed(i);put('mark',done?'取消已放':'放好这颗');
+    $('next').disabled=!remaining.length;
+    $('rowDone').disabled=!rowLeft.length;
+    put('rowDone','完成本行 · '+rowLeft.length);
+    $('rowDone').title='仅限当前范围和所选颜色';
+    $('canvas').setAttribute('aria-label','拼豆图。'+$('orientation').textContent+'。'+$('cursor').textContent+'。'+$('coords').textContent);
+  }
+  function refresh(center=false){
+    state=progress.state;view=L.view(grid,state);colors=L.stats(grid,state);
+    put('summary',grid.width+' 列 × '+grid.height+' 行 · '+colors.length+' 色 · '+total+' 颗 · '+(grid.cells.length-total)+' 空位');
+    put('total',state.done.length+' / '+total+' 颗');
+    $('overall').max=total;$('overall').value=state.done.length;
+    press('front',!state.mirror);press('mirror',state.mirror);
+    press('codes',showCodes);press('quick',quick);
+    $('undo').disabled=!progress.past.length;$('redo').disabled=!progress.future.length;
+    renderOptions();colorRows();describe();dirty();
+    board.update(grid,state,view,colors,showCodes,center);
+  }
+  function goto(index,center=true){
+    if(index<0||index>=grid.cells.length)return;
+    progress.configure({cursor:index});refresh(center);
+  }
+  function focusMap(){ $('canvas').focus({preventScroll:true}); }
+  function pick(index){
+    goto(index,false);
+    if(quick&&board.pitch<12){
+      board.locate();feedback('已放大查看，刚才没有标记。核对后再点一下标记。');
+    }else if(quick)toggle();
+    else feedback($('coords').textContent);
+    focusMap();
+  }
+  function completed(){
+    if(state.done.length===total)return '整图已全部标记完成，请对照实物核验。';
+    if(!view.remaining.length)return '当前范围已完成。可换一块底板或切换颜色。';
+    return '当前范围还要放 '+view.remaining.length+' 颗。';
+  }
+  function toggle(){
+    if(!view.allowed(state.cursor)){
+      feedback(grid.cells[state.cursor]?'这是筛选外的颜色。点「全部颜色」再标记。':'这是空格，不能标记。',true);
+      return;
+    }
+    progress.toggle();refresh();
+    feedback((view.marked.has(state.cursor)?'已标记。':'已取消标记。')+completed());
+  }
+  function next(){
+    const index=view.next();
+    if(index<0){feedback('当前范围已没有待放的豆子。');return;}
+    goto(index);focusMap();feedback('已定位。'+completed());
+  }
+  function move(key){
+    if(key===' '||key==='Enter'){toggle();return;}
+    if(key.toLowerCase()==='n'){next();return;}
+    const {area,point,plan}=view;
+    let {x,y}=point;
+    if(key==='ArrowUp')y--;if(key==='ArrowDown')y++;
+    if(key==='ArrowLeft')x--;if(key==='ArrowRight')x++;
+    if(key==='Home')x=area.x;if(key==='End')x=area.x+area.w-1;
+    if(x>=area.x&&x<area.x+area.w&&y>=area.y&&y<area.y+area.h)goto(plan.at(x,y));
+  }
+  on('mark',toggle);on('next',next);
+  on('rowDone',()=>{
+    const n=view.rowLeft.length;if(!n)return;
+    const which=colors.find(c=>c.hex===state.filter);
+    const where=(state.single?'第 '+(view.board+1)+' 板内，':'整图范围，')+'图上第 '+(view.point.y+1)+' 行';
+    dialog('核对本行',[el('p',where+'。'+(which?'只标记 '+which.symbol+' 的':'标记所有颜色的')+'剩余 '+n+' 颗。'),
+      el('p','本次操作可整行撤回，不会改变空位或已经完成的格子。','note')],'确认已放 '+n+' 颗',()=>{
+      close();progress.markRow();refresh();feedback(completed());
+    });
+  });
+  function history(redo){
+    const changed=redo?progress.redo():progress.undo();
+    if(changed){refresh();feedback((redo?'已重做。':'已撤回。')+completed());}
+  }
+  on('undo',()=>history(false));on('redo',()=>history(true));
+  function direction(mirror){
+    if(state.mirror===mirror)return;
+    progress.configure({mirror});refresh(true);board.ensureVisible(true);board.draw();
+    feedback('已切换方向。整图先左右翻转再分板，进度与光标仍跟随原格。');
+  }
+  on('front',()=>direction(false));on('mirror',()=>direction(true));
+  function setSize(){
+    const raw=$('size').value;
+    if(!/^\d{1,2}$/.test(raw)||+raw<5||+raw>58){
+      put('pending','板宽应为 5–58 的整数，仍按 '+state.size+' 格分板。按 Esc 恢复。');
+      $('pending').hidden=false;$('size').select();return;
+    }
+    progress.configure({size:+raw});$('size').value=progress.state.size;
+    refresh(true);feedback('每块底板 '+state.size+' × '+state.size+'，末板只显示有效行列。');
+  }
+  on('resize',setSize);
+  $('size').addEventListener('input',dirty);
+  $('size').addEventListener('keydown',e=>{
+    if(e.key==='Enter')setSize();
+    if(e.key==='Escape'){$('size').value=state.size;dirty();}
+  });
+  function ready(){
+    if($('size').value===String(state.size))return true;
+    dirty();$('size').focus();return false;
+  }
+  $('board').addEventListener('change',()=>{
+    const raw=$('board').value;
+    if(raw==='all')progress.configure({single:false});
+    else{
+      const indices=view.plan.indices(+raw);
+      const i=indices.includes(state.cursor)?state.cursor:indices.find(i=>view.allowed(i)&&!view.marked.has(i))??
+        indices.find(i=>grid.cells[i])??indices[0];
+      progress.configure({single:true,cursor:i});
+    }
+    board.zoom=null;refresh(true);feedback('范围已切换，整图进度保留。');
+  });
+  on('fit',()=>board.magnify(0));on('plus',()=>board.magnify(1));on('minus',()=>board.magnify(-1));
+  on('jump',()=>{board.locate();focusMap();});
+  on('codes',()=>{
+    showCodes=!showCodes;refresh();
+    if(showCodes&&board.pitch<24)board.locate();
+    feedback(showCodes?'格内显示编号。小于 18 像素时显示圆豆，请放大看编号。':'已恢复圆豆视图。');
+  });
+  on('quick',()=>{
+    quick=!quick;press('quick',quick);
+    if(quick&&board.pitch<12)board.locate();
+    feedback(quick?'点格标记已打开，点一下会切换已放状态。':'点击只查看，按空格或操作按钮才标记。');
+  });
+  function chooseColor(hex){
+    const indices=view.indices;
+    const hit=hex?indices.find(i=>grid.cells[i]===hex&&!view.marked.has(i))??indices.find(i=>grid.cells[i]===hex):undefined;
+    progress.configure({filter:hex,cursor:hit??state.cursor});refresh(true);
+    feedback(!hex?'已取消筛选。':hit===undefined?'当前板上没有该色，可切到整图查看。':'已高亮所选颜色，其他颜色不能标记。');
+  }
+  on('palette',e=>{
+    const b=e.target.closest('button[data-hex]');if(b)chooseColor(b.dataset.hex===state.filter?null:b.dataset.hex);
+  });
+  on('all',()=>chooseColor(null));
+  on('hide',()=>{
+    const k=state.filter;if(!k)return;
+    const hidden=state.hidden.includes(k)?state.hidden.filter(v=>v!==k):[...state.hidden,k];
+    progress.record({hidden});refresh();feedback('格内编号显示已更新，计数和位置没有改变。');
+  });
+
+  function review(data,isSample=false){
+    const map=data.grid,n=map.cells.filter(Boolean).length,options=data.state;
+    const desc=map.width+' 列 × '+map.height+' 行，'+G.palette(map).length+' 色，'+n+' 颗，空位 '+(map.cells.length-n)+' 个。';
+    const items=[el('p',desc),el('p',map.brand?'色板「'+map.brand+'」。保留原表提供的精确色号。':'本图编号按颗数从多到少排列，同数按 HEX 排列。可再填入精确色号对照。')];
+    if(options)items.push(el('p','工程保存了 '+options.done.length+' 颗已放记录，方向为'+(options.mirror?'左右镜像。':'正向。')));
+    else items.push(el('p','导入后的正向就是原文件从左到右的顺序。如果源文件已翻过，请先核对方向。','note'));
+    if(saved!==stamp())items.push(el('p','当前工程有未确认保存的改动。需要保留时请取消，先保存进度。','warning'));
+    items.push(el('p','打开后将替换当前图纸并清空撤回历史。','note'));
+    dialog(isSample?'重开灯塔港':options?'打开工程':'核对新格表',items,'替换当前图纸',()=>{
+      close();init(map,options,isSample);feedback('载入完成。'+desc);
+    });
+  }
+  function paste(body=''){
+    const label=el('label','粘贴已有格表'),input=el('textarea'),btn=el('button','选择本机 CSV 文件');
+    input.id='data';input.value=body;input.spellcheck=false;input.wrap='off';label.append(input);
+    input.placeholder='#FFFFFF,TRANSPARENT,#183F56\n#EB6246,#FFFFFF,TRANSPARENT';
+    btn.addEventListener('click',()=>$('file').click());
+    dialog('导入逐格 CSV',[btn,el('p','一种格式是无表头矩阵，每格写 #RRGGBB，空位写 TRANSPARENT，逗号分隔。另一种是带色板、尺寸、数量统计和「逐格 HEX」段的完整豆点表。'),
+      label,el('p','UTF-8，最多 512 KiB、120 × 120 格、96 色。无法从采购清单、截图或白化的背景反推出原格。','note')],
+      '核对格表',()=>review({grid:G.parse(input.value)}));
+  }
+  function bindFile(id,project){
+    const control=$(id);
+    control.addEventListener('change',async()=>{
+      const file=control.files[0];control.value='';
+      if(!file)return;
+      const epochAtRead=dialog('正在核对本机文件',[el('p','关闭窗口可以取消本次载入。')]);
+      put('cancel','取消读取');
+      try{
+        guard(file.size>0,'文件为空');
+        guard(file.size<=(project?G.LIMIT.project:G.LIMIT.bytes),project?'工程文件超过 1 MiB':'CSV 超过 512 KiB');
+        const bytes=await file.arrayBuffer();
+        if(!current(epochAtRead))return;
+        let text;
+        try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw Error('请选择 UTF-8 编码的文件');}
+        review(project?L.restore(text):{grid:G.parse(text)});
+      }catch(error){
+        if(current(epochAtRead))dialog('没有替换图纸',[el('p',error.message,'warning'),el('p','当前工程保持不变。')]);
+      }
+    });
+  }
+  on('import',()=>paste());on('open',()=>$('project').click());
+  bindFile('file',false);bindFile('project',true);
+  on('reset',()=>review({grid:BeadSample.harbour()},true));
+  function labelDialog(value){
+    const label=el('label','色号与 HEX · 每行两列，逗号分隔'),input=el('textarea');
+    const list=el('details'),helper=el('button','填入本图全部颜色'),reset=el('button','清除自定义色号');
+    input.wrap='off';input.spellcheck=false;input.id='chart';input.placeholder='T01,#FFFFFF\nA03,#183F56';
+    input.value=value??state.names.map(c=>c.code+','+c.hex).join('\n');label.append(input);
+    const info=colors.map(c=>c.symbol+'　'+c.hex+'　'+c.count+' 颗').join('\n');
+    list.append(el('summary','查看本图编号和颜色'),el('pre',info));
+    helper.addEventListener('click',()=>{
+      const rows=colors.map(c=>(c.symbol.startsWith('·')?'':c.symbol)+','+c.hex).join('\n');
+      if(input.value.trim()&&!window.confirm('将替换输入区内容，继续填入全部颜色吗？'))return;
+      input.value=rows;input.focus();
+    });
+    reset.addEventListener('click',()=>{
+      dialog('恢复图纸原编号',[el('p','将清除本次添加的所有自定义色号，保留原表中的编号、完成进度和隐藏选项。')],'恢复原编号',()=>{
+        close();progress.record({names:[]});refresh();feedback('已恢复图纸原编号。');
+      });
+    });
+    reset.disabled=!state.names.length;
+    dialog('设置精确色号',[el('p','请使用自己的色卡。无表头，色号为 1–8 个英文字母、数字、点、短横线或下划线，首位需为字母或数字。每个颜色与色号一一对应。'),
+      list,helper,label,el('p','仅替换精确匹配项。未匹配的颜色保留现有编号。填入全部颜色后请补齐色号，或删除无需改动的行。','note'),reset],
+      '预览对照',()=>{
+        const value=input.value,comparison=L.applyChart(grid,state,G.chart(value));
+        const after=L.colors(grid,{...state,names:comparison.names});
+        const lines=after.map((c,i)=>c.hex+'　'+colors[i].symbol+' → '+c.symbol).join('\n');
+        const detail=el('details'),back=el('button','返回修改');detail.open=true;detail.append(el('summary','本图所有编号'),el('pre',lines));
+        back.addEventListener('click',()=>labelDialog(value));
+        dialog('核对精确匹配',[el('p','本图匹配 '+comparison.matched+' 色，保留未匹配 '+comparison.unmatched+' 色。另有 '+comparison.extra+' 色未用到。'),detail,back],
+          '应用色号',()=>{
+            close();progress.record({names:comparison.names});refresh();feedback('已应用精确色号，原图位置与进度保持不变。');
+          });
+      });
+  }
+  on('labels',()=>labelDialog());
+  on('save',()=>{
+    if(!ready())return;
+    try{
+      const body=L.serialize(grid,state);
+      download(new Blob([body],{type:'application/json;charset=utf-8'}),'beadside-project.json');
+      requested=stamp();dirty();feedback('已请求下载工程 JSON，请在下载目录确认已保存。');
+    }catch(error){feedback(error.message,true);}
+  });
+  on('ack',()=>{
+    if(requested!==stamp())return;
+    saved=requested;dirty();feedback('你已确认保存这版工程。后续更改仍需重新保存。');
+  });
+  on('export',()=>{
+    if(!ready())return;
+    const items=[el('p','一次下载一个 ZIP，包括整图正向和左右镜像两张 PNG、两份逐格 CSV、共同数量表和说明。'),
+      el('p','当前板宽 '+state.size+' 格 · '+total+' 颗 · '+colors.length+' 色 · '+state.hidden.length+' 色隐藏格内编号。'),
+      el('p','工作图包含所有颜色，按整图重新分板，忽略当前筛选和已放标记。只隐藏格内文字，仍会保留该色的豆子。'),
+      el('p','仅在本机生成。此包不带进度，继续拼制请单独保存工程。打印尺寸不对应实体底板。','note')];
+    dialog('下载正反工作图',items,'生成并下载 ZIP',async id=>{
+      put('confirm','正在生成…');
+      try{
+        const blob=await S.pair(grid,state);
+        if(!current(id))return;
+        download(blob,'beadside-pair.zip');close();
+        feedback('正反图下载已发起。解压后 front 为原方向，mirror 为左右镜像。');
+      }finally{if(current(id))put('confirm','生成并下载 ZIP');}
+    });
+  });
+  on('help',()=>dialog('跟拼说明',[
+    el('p','1　用示例练习，或导入逐格 CSV。工作台不识别原照片，不自动猜色号。缺少色卡时用 ·01 这样的本图编号。'),
+    el('p','2　确认施工时要看的方向。整图左右翻转后，从新的左上角分板，底板从左到右、从上到下编号。原图进度始终跟随原来那一格。'),
+    el('p','3　点图查格，选择颜色高亮。空格键或「放好这颗」改变进度，N 定位当前范围的下一颗。可选择单板，方向键只在当前范围移动。'),
+    el('p','4　「完成本行」只影响当前范围内符合筛选的剩余豆子。最近 60 次标记和色号调整可撤回。切换方向、板宽或筛选不会撤回已放记录。'),
+    el('p','5　正反图是工作图。续拼要保存工程 JSON，文件包含格表、板宽、方向、编号和进度，不含撤回历史。保存后请到下载目录查验。'),
+    el('p','透明标记表示空位。实白与透明分开统计。真实拼制前请自行核对编号、方向和板缝。','note')
+  ]));
+  window.addEventListener('beforeunload',e=>{if(saved!==stamp()){e.preventDefault();e.returnValue=true;}});
+  init(BeadSample.harbour(),null,true);
+})();
+
+</script>
+</body>
+</html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 phonru
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->

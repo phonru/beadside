@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>翻豆 · 拼豆图纸和跟拼进度</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="grid.js"></script>
+<script defer src="layout.js"></script>
+<script defer src="sample.js"></script>
+<script defer src="archive.js"></script>
+<script defer src="sheet.js"></script>
+<script defer src="board.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap row split">
+    <div class="brand row">
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true" fill="none" stroke-width="6">
+        <circle cx="12" cy="12" r="7" stroke="#78d8ce"/><circle cx="32" cy="12" r="7" stroke="#ff855d"/>
+        <circle cx="12" cy="32" r="7" stroke="#ffe4b0"/><circle cx="32" cy="32" r="7" stroke="#ffc34e"/>
+      </svg>
+      <b>翻豆</b><span>拼豆工作台</span>
+    </div>
+    <nav aria-label="管理图纸" class="row">
+      <button id="import">导入格表</button>
+      <button id="open">打开工程</button>
+      <button id="save">保存进度</button>
+      <button id="export">下载正反图 ↓</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro row split">
+    <div>
+      <div class="row"><h1 id="title">灯塔港</h1><span class="tag" id="sample">原创示例</span></div>
+      <p id="summary"></p>
+    </div>
+    <div class="meter">
+      <div class="row split"><span>整图完成</span><strong id="total"></strong></div>
+      <progress id="overall" max="1" value="0" aria-label="整图进度"></progress>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="panel left">
+      <div class="row split bar">
+        <div class="switch row" aria-label="施工方向">
+          <button id="front" aria-pressed="true">正向</button>
+          <button id="mirror" aria-pressed="false">⇆ 左右镜像</button>
+        </div>
+        <div class="row compact">
+          <button id="codes" aria-pressed="false">格内编号</button>
+          <button id="quick" aria-pressed="false">点格标记</button>
+        </div>
+      </div>
+      <div class="row split settings">
+        <div class="row compact">
+          <label>板宽 <input id="size" inputmode="numeric" value="29" aria-label="底板边长"></label>
+          <button id="resize">应用</button>
+          <select id="board" aria-label="选择范围"></select>
+        </div>
+        <div class="row compact">
+          <button id="minus" aria-label="缩小">−</button>
+          <button id="fit">适应</button>
+          <button id="plus" aria-label="放大">＋</button>
+          <button id="jump">看当前格</button>
+        </div>
+      </div>
+      <p id="pending" role="status" hidden></p>
+      <div id="frame">
+        <div id="stage">
+          <canvas id="canvas" tabindex="0" role="application" aria-label="拼豆工作图" aria-describedby="keys cursor">用方向键移动，空格标记放豆进度。</canvas>
+        </div>
+      </div>
+      <div class="row split orientation">
+        <span id="orientation"></span><small>橙线分板 · 灰点为空</small>
+      </div>
+      <p id="density" class="note" hidden>缩略概览无法辨清所有空位和进度，点「看当前格」放大后核对。</p>
+      <div id="current" class="row">
+        <span id="swatch" aria-hidden="true"></span>
+        <div aria-live="polite" aria-atomic="true"><b id="cursor"></b><p id="coords"></p></div>
+      </div>
+      <div class="row controls">
+        <button id="mark" class="primary">放好这颗</button>
+        <button id="next">下一颗 →</button>
+        <button id="rowDone">完成本行</button>
+        <div class="row compact"><button id="undo">↶ 撤回</button><button id="redo">↷ 重做</button></div>
+      </div>
+      <p id="keys" class="note">点图查看，方向键移动，空格标记当前格，N 跳到下一颗。打开「点格标记」后，点击会直接改变进度。</p>
+    </section>
+    <aside class="panel">
+      <div class="row split">
+        <h2>按色跟拼</h2>
+        <button id="labels" class="link">设置色号</button>
+      </div>
+      <div id="scope" class="note"></div>
+      <button id="all" class="row split" aria-pressed="true"><b>全部颜色</b><span id="allCount"></span></button>
+      <div id="palette" aria-label="本图色表"></div>
+      <p class="note" id="symbolHelp">带 · 的编号只在本图使用。选择颜色后只标该色，其余位置保留轮廓。</p>
+      <div id="choice" hidden>
+        <div class="row split"><strong id="activeColor"></strong><button id="hide">隐藏格内编号</button></div>
+        <p class="note">仅隐藏该色格内的文字，导出图例与用量保留。</p>
+      </div>
+    </aside>
+  </div>
+  <div class="feedback row split">
+    <span id="notice" role="status">示例已就绪。试试左右镜像，底板会按整个图案重新分块。</span>
+    <span class="row"><b id="dirty"></b><button id="ack" class="link" hidden>已确认工程落盘</button></span>
+  </div>
+  <footer class="row split">
+    <span>本机离线处理，关闭前请保存工程 JSON。</span>
+    <div class="row compact"><button id="help" class="link">使用说明</button><button id="reset" class="link">重开示例</button></div>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="row split"><h2 id="modalTitle"></h2><button id="cancel">取消</button></div>
+  <div id="body"></div>
+  <p id="problem" role="alert"></p>
+  <div class="row right"><button id="confirm" class="primary"></button></div>
+</dialog>
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+<input type="file" id="project" accept=".json,application/json" hidden>
+<noscript>此离线工具需要浏览器启用 JavaScript。</noscript>
+</body>
+</html>
